@@ -56,8 +56,8 @@ export default async function handler(req, res) {
       });
     }
 
-    const cand = data && data.candidates && data.candidates;
-    const part = cand && cand.content && cand.content.parts && cand.content.parts;
+        const cand = data && data.candidates && data.candidates.at(0);
+    const part = cand && cand.content && cand.content.parts && cand.content.parts.at(0);
     const reply = (part && part.text) || 'Жауап алынбады.';
     return res.status(200).json({ reply });
   } catch (err) {
