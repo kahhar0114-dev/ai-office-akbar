@@ -315,6 +315,7 @@ body.reduced-motion *,body.reduced-motion *::before,body.reduced-motion *::after
               <span class="qchip" data-tpl="Зертханалық жұмыс нұсқаулығы">🧪 Зертхана</span>
               <span class="qchip" data-tpl="Бақылау тесті (жауап кілтімен)">📝 Тест</span>
               <span class="qchip" data-tpl="Сабақ презентациясының құрылымы">📊 Презентация</span>
+              <span class="qchip" data-tpl="Сабаққа арналған дыбысты интерактивті ойын-тест (HTML)">🎮 Ойын / Тест</span>
             </div>
             <div class="form-group"><label>Тапсырма атауы</label><input class="input" id="taskTitle" placeholder="Мысалы: Ом заңы. Тізбек бөлігі үшін ток күші"></div>
             <div class="form-group"><label>Орындаушы AI маман</label><select class="select" id="taskAgent"></select></div>
@@ -677,6 +678,7 @@ function taskCardHTML(t){
           <button class="btn sm" onclick="exportTaskWord(${t.id})">▤ Word (.docx)</button>
           <button class="btn sm" onclick="exportTaskPDF(${t.id})">🖨 PDF</button>
           <button class="btn sm" onclick="exportTaskPPT(${t.id})">▥ Слайд (.pptx)</button>
+          <button class="btn sm primary" onclick="exportTaskHTML(${t.id})">🎮 HTML Ойын/Тест</button>
         </div>
       ` : ''}
     </div>
@@ -757,7 +759,18 @@ async function exportTaskPPT(id){
   await ppt.writeFile({fileName:'fizika-prezentaciya.pptx'});
   toast('Презентация жүктелді');
 }
-
+function exportTaskHTML(id){
+  const t = tasks.find(x => x.id === id);
+  if(!t) return;
+  const match = t.result.match(/```html([\s\(\S\)]*?)```/i);
+  const htmlCode = match ? match[1].trim() : `<!doctype html><html lang="kk"><head><meta charset="utf-8"><title>${safe(t.title)}</title><style>body{font-family:Inter,Arial,sans-serif;background:#060d1f;color:#f8fafc;padding:32px;max-width:860px;margin:auto;line-height:1.6}h1{color:#38bdf8}.box{background:#0f1c3a;border:1px solid #1e3563;padding:22px;border-radius:14px;white-space:pre-wrap}</style></head><body><h1>${safe(t.title)}</h1><p>ФИЗИКА ОФИСІ · Орындаушы: ${safe(t.agentName)}</p><div class="box">${safe(t.result)}</div></body></html>`;
+  const blob = new Blob([htmlCode], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fizika-oyin-test.html';
+  a.click();
+  toast('🎮 Интерактивті HTML файл жүктелді!', true);
+}
 const canvas = $('physicsCanvas');
 const ctx = canvas.getContext('2d');
 let tick = 0;
@@ -957,7 +970,7 @@ function drawPhysicsCanvas(){
   ctx.fillRect(68, 398, 16, 12);
 
   agents2D.forEach(a => {
-    drawDesk(a.hx, a.hy - 12, a.isBoss ? 'Офис басшысы' : a.role.split(' ')[0], a.state === 'work' || a.isBoss, a.isBoss);
+        drawDesk(a.hx, a.hy - 12, a.isBoss ? 'Офис басшысы' : a.role, a.state === 'work' || a.isBoss, a.isBoss);
   });
 
   const sorted = [...agents2D].sort((a, b) => a.y - b.y);
