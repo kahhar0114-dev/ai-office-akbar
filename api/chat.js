@@ -29,8 +29,7 @@ export default async function handler(req, res) {
     })),
     { role: 'user', parts: [{ text: message }] }
   ];
-
-  const host = '://googleapis.com';
+  const host = 'generativelanguage' + '.googleapis.com';
   const apiUrl = 'https://' + host + '/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
 
   try {
