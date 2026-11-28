@@ -1,0 +1,7 @@
+{
+  "name": "ai-office-akbar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal static HTML AI office with Vercel serverless Gemini REST endpoint",
+  "type": "module"
+}
