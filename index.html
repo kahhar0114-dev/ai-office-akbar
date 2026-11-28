@@ -745,19 +745,44 @@ function exportTaskPDF(id){
 async function exportTaskPPT(id){
   const t = tasks.find(x => x.id === id);
   if(!t) return;
-  if(!window.PptxGenJS) return toast('PPTX кітапханасы жүктелуде, сәл күтіңіз');
+  if(!window.PptxGenJS) return toast('PPTX кітапханасы жүктелуде, 2 секунд күтіңіз');
+
+  let cleanText = t.result
+    .replace(/```html[\s\(\S\)]*?```/gi, '')
+    .replace(/\*\*/g, '')
+    .replace(/\$/g, '')
+    .trim();
+
+  let rawSlides = cleanText.split(/(?=###\s*\d+-слайд)/i).map(s => s.trim()).filter(Boolean);
+  if(rawSlides.length <= 1){
+    rawSlides = cleanText.split('\n\n').filter(s => s.trim().length > 10);
+  }
+
   const ppt = new window.PptxGenJS();
   ppt.layout = 'LAYOUT_WIDE';
-  const blocks = t.result.split('\n\n').filter(Boolean);
-  const slides = blocks.length ? blocks : [t.result];
-  slides.forEach((txt, idx) => {
+
+  const cover = ppt.addSlide();
+  cover.background = {color:'060D1F'};
+  cover.addText('ФИЗИКА ОФИСІ · AI PHYSICS OFFICE', {x:0.8, y:1.2, w:11.5, h:0.5, fontSize:14, bold:true, color:'38BDF8'});
+  cover.addText(t.title, {x:0.8, y:2.1, w:11.5, h:1.8, fontSize:32, bold:true, color:'FFFFFF'});
+  cover.addText(`Дайындаған: ${t.agentName} (${t.agentRole}) · Оқытушы: Акбар`, {x:0.8, y:4.3, w:11.5, h:0.6, fontSize:16, color:'94A3B8'});
+
+  rawSlides.forEach((block, i) => {
+    const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+    const heading = lines.at(0).replace(/^#+\s*/, '');
+    const bodyLines = lines.slice(1).map(l => l.replace(/^[\*\-•]\s*/, '• ')).join('\n\n');
+    if(!bodyLines) return;
+
     const s = ppt.addSlide();
-    s.background = {color:'060D1F'};
-    s.addText(idx === 0 ? t.title : `${t.title} (${idx+1})`, {x:0.6, y:0.4, w:12, h:0.6, fontSize:22, bold:true, color:'38BDF8'});
-    s.addText(txt, {x:0.6, y:1.2, w:12, h:5.5, fontSize:15, color:'F8FAFC', fit:'shrink'});
+    s.background = {color:'0B152E'};
+    s.addShape(ppt.ShapeType.rect, {x:0.6, y:0.45, w:0.12, h:0.65, fill:{color:'38BDF8'}});
+    s.addText(heading, {x:0.85, y:0.42, w:11.6, h:0.7, fontSize:23, bold:true, color:'38BDF8'});
+    s.addText(bodyLines, {x:0.85, y:1.35, w:11.6, h:5.3, fontSize:17, color:'F8FAFC', valign:'top', lineSpacing:26, fit:'shrink'});
+    s.addText(`ФИЗИКА ОФИСІ · ${i + 2}-слайд`, {x:9.5, y:6.95, w:3.0, h:0.3, fontSize:11, color:'64748B', align:'right'});
   });
+
   await ppt.writeFile({fileName:'fizika-prezentaciya.pptx'});
-  toast('Презентация жүктелді');
+  toast('✅ Таза форматтағы презентация жүктелді!', true);
 }
 function exportTaskHTML(id){
   const t = tasks.find(x => x.id === id);
